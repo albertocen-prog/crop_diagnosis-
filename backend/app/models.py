@@ -1,5 +1,5 @@
 from sqlalchemy import Boolean, DateTime, ForeignKey, Float, Integer, String, Text, Uuid, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
@@ -38,6 +38,23 @@ class ExpertReview(Base):
     decision: Mapped[str] = mapped_column(String(32))
     comments: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+
+    id: Mapped[str] = mapped_column(Uuid, primary_key=True)
+    diagnosis_id: Mapped[str] = mapped_column(ForeignKey("diagnoses.id"), index=True)
+    feedback_type: Mapped[str] = mapped_column(String(32), index=True)
+    correct_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    comments: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(32), index=True, default="pending")
+    submitted_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    reviewed_at: Mapped[object | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_comments: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[object] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[object] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
 class VettingRecord(Base):
