@@ -25,6 +25,24 @@ class SecureApiClient {
     return _dio.post('/api/v1/diagnosis', data: form, options: Options(headers: await _headers()));
   }
 
+  Future<Response> submitFeedback({
+    required String diagnosisId,
+    required String feedbackType,
+    String? correctCode,
+    String? comments,
+  }) async {
+    return _dio.post(
+      '/api/v1/feedback',
+      data: {
+        'diagnosis_id': diagnosisId,
+        'feedback_type': feedbackType,
+        if (correctCode != null) 'correct_code': correctCode,
+        'comments': comments ?? '',
+      },
+      options: Options(headers: await _headers()),
+    );
+  }
+
   Future<void> saveAccessToken(String token) => _storage.write(key: 'access_token', value: token);
 
   Future<void> clearAccessToken() => _storage.delete(key: 'access_token');
