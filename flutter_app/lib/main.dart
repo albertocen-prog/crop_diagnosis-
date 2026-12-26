@@ -12,10 +12,8 @@ class CropDiagnosisApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Crop Diagnosis',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
-      home: const Scaffold(
-        body: Center(child: Text('Crop Diagnosis')),
-      ),
+      theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
+      home: const Scaffold(body: Center(child: Text('Crop Diagnosis MVP'))),
     );
   }
 }
