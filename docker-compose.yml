@@ -1,27 +1,15 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: crop_diagnosis
-      POSTGRES_USER: crop_app
-      POSTGRES_PASSWORD: change-me
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
     ports:
-      - "5432:5432"
+      - "6379:6379"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - redis_data:/data
 
   backend:
-    build: ./backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://crop_app:change-me@postgres:5432/crop_diagnosis
-      ML_MODEL_DIR: /app/ml/models
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./ml/models:/app/ml/models:ro
-      - ./storage/uploads:/app/storage/uploads
-    depends_on:
-      - postgres
+      REDIS_URL: redis://redis:6379/0
 
 volumes:
-  postgres_data:
+  redis_data:

@@ -1,0 +1,14 @@
+# Model training workflow
+
+This branch now adds the database and data-curation foundation for a reviewed training loop. It is intentionally **not an automatic trainer or deployment system**: this repository has no production crop classifier, image-loader/storage adapter, training dependencies, or real diagnosis inference yet. The diagnosis service still emits an `UNVERIFIED` placeholder prediction.
+
+## Workflow
+
+1. Run migrations from `backend`: `alembic upgrade head`.
+2. The diagnosis API persists the image reference, crop type, placeholder/model version, predicted code, and confidence. Replace the placeholder with your actual inference service before collecting meaningful examples.
+3. Submit user feedback through `POST /api/v1/feedback`; feedback starts in `pending`.
+4. An agronomist/admin reviews it through `POST /api/v1/feedback/{feedback_id}/review`. To approve incorrect feedback, a verified `correct_code` is required. `uncertain` feedback is never eligible for supervised training.
+5. Create a curated candidate with `POST /api/v1/feedback-training/candidate`, authenticated as agronomist/admin:
+
+```json
+{"feedback_ids": ["<approved-feedback-uuid>"]}
