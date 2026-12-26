@@ -1,6 +1,7 @@
 from fastapi import Depends, Header, HTTPException
 
-from jose import JWTError, jwt
+import jwt
+from jwt import InvalidTokenError
 
 from app.core.config import get_settings
 
@@ -17,7 +18,7 @@ async def get_current_identity(authorization: str | None = Header(default=None))
         if not subject:
             raise HTTPException(status_code=401, detail="Invalid token")
         return {"subject": subject, "roles": roles}
-    except JWTError as exc:
+    except InvalidTokenError as exc:
         raise HTTPException(status_code=401, detail="Invalid or expired token") from exc
 
 
