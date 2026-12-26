@@ -2,6 +2,25 @@
 
 Flutter mobile application for crop diagnosis.
 
+## Run
+
+Install Flutter, then from this directory:
+
+```bash
+flutter pub get
+flutter run
+```
+
+Android and iOS project scaffolding is included. Building for iOS requires macOS
+with Xcode installed.
+
+## Check
+
+```bash
+flutter analyze
+flutter test
+```
+
 ## Structure
 
 - `lib/providers/` — Riverpod/Provider state management
