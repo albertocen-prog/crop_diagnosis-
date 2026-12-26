@@ -77,4 +77,24 @@ jobs:
         with:
           subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-digest: true
+          push-to-registry: true
+
+  production-gate:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Confirm release artifact and gate
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "Release $RELEASE_TAG passed CI and image scanning."
+          echo "Approved artifact: ${IMAGE}@${DIGEST}"
+          echo "Configure required reviewers and branch restrictions on the production environment."
+          echo "No runtime deployment is performed: connect the approved digest to your chosen hosting platform's deploy action before enabling production releases."
