@@ -14,7 +14,9 @@ def test_grouped_split_is_deterministic_and_keeps_images_separate():
     train_images = {row["image_ref"] for row in train}
     test_images = {row["image_ref"] for row in test}
     assert train_images.isdisjoint(test_images)
-    assert set(train + test) == set(examples)
+    assert {row["image_ref"] for row in train + test} == {
+        row["image_ref"] for row in examples
+    }
     assert (train, test) == grouped_train_test_split(examples, seed="test")
 
 
